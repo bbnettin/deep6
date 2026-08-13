@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jack -- 3D Creator</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ========== GLOBAL ========== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background-color: #0C0C0C;
+      font-family: 'Kanit', sans-serif;
+      overflow-x: clip;
+    }
+
+    .hero-heading {
+      background: linear-gradient(180deg, #646973 0%, #BBCCD7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .fade-in {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ========== HERO ========== */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem 1.5rem 0 1.5rem;
+    }
+
+    @media (min-width: 768px) {
+      .navbar {
+        padding: 2rem 2.5rem 0 2.5rem;
+      }
+    }
+
+    .navbar a {
+      color: #D7E2EA;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: opacity 0.2s;
+    }
+
+    .navbar a:hover {
+      opacity: 0.7;
+    }
+
+    @media (min-width: 768px) {
+      .navbar a {
+        font-size: 1.1rem;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .navbar a {
+        font-size: 1.4rem;
+      }
+    }
+
+    .hero-heading-wrapper {
+      overflow: hidden;
+      margin-top: 1rem;
+      width: 100%;
+    }
+
+    .hero h1 {
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      white-space: nowrap;
+      font-size: 14vw;
+      margin-left: 1.5rem;
+    }
+
+    @media (min-width: 640px) {
+      .hero h1 {
+        font-size: 15vw;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .hero h1 {
+        font-size: 16vw;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .hero h1 {
+        font-size: 17.5vw;
+      }
+    }
+
+    .hero-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 0 1.5rem 1.5rem 1.5rem;
+      margin-top: auto;
+    }
+
+    .hero-bottom p {
+      color: #D7E2EA;
+      font-weight: 300;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      line-height: 1.4;
+      font-size: clamp(0.75rem, 1.4vw, 1.5rem);
+      max-width: 160px;
+    }
+
+    @media (min-width: 640px) {
+      .hero-bottom p {
+        max-width: 220px;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .hero-bottom p {
+        max-width: 260px;
+      }
+    }
+
+    .contact-btn {
+      display: inline-block;
+      border-radius: 999px;
+      color: white;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 0.75rem 2rem;
+      font-size: 0.75rem;
+      background: linear-gradient(123deg, #18011F 7%, #B600A8 37%, #7621B0 72%, #BE4C00 100%);
+      box-shadow: 0px 4px 4px rgba(181,1,167,0.25), 4px 4px 12px #7721B1 inset;
+      outline: 2px solid white;
+      outline-offset: -3px;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .hero-portrait {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 280px;
+    }
+
+    @media (min-width: 640px) {
+      .hero-portrait {
+        top: auto;
+        transform: translateX(-50%);
+        bottom: 0;
+        width: 360px;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .hero-portrait {
+        width: 440px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .hero-portrait {
+        width: 520px;
+      }
+    }
+
+    .hero-portrait img {
+      width: 100%;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+
+    /* ========== MARQUEE ========== */
+    .marquee-section {
+      padding: 6rem 0 2.5rem;
+      overflow: hidden;
+    }
+
+    .marquee-row {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+      animation: marquee 30s linear infinite;
+    }
+
+    .marquee-row.reverse {
+      animation-direction: reverse;
+    }
+
+    .marquee-row img {
+      width: 420px;
+      height: 270px;
+      border-radius: 1rem;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* ========== ABOUT ========== */
+    .about {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 5rem 1.5rem;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .about-decor {
+      position: absolute;
+      z-index: 0;
+    }
+
+    .about-decor img {
+      width: 100%;
+      height: auto;
+    }
+
+    .about-decor-1 { top: 4%; left: 1%; width: 120px; }
+    .about-decor-2 { bottom: 8%; left: 3%; width: 100px; }
+    .about-decor-3 { top: 4%; right: 1%; width: 120px; }
+    .about-decor-4 { bottom: 8%; right: 3%; width: 130px; }
+
+    @media (min-width: 640px) {
+      .about-decor-1 { width: 160px; left: 2%; }
+      .about-decor-2 { width: 140px; left: 6%; }
+      .about-decor-3 { width: 160px; right: 2%; }
+      .about-decor-4 { width: 170px; right: 6%; }
+    }
+
+    @media (min-width: 768px) {
+      .about-decor-1 { width: 210px; left: 4%; }
+      .about-decor-2 { width: 180px; left: 10%; }
+      .about-decor-3 { width: 210px; right: 4%; }
+      .about-decor-4 { width: 220px; right: 10%; }
+    }
+
+    .about h2 {
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      font-size: clamp(3rem, 12vw, 160px);
+      z-index: 1;
+      margin-bottom: 2rem;
+    }
+
+    .about p {
+      color: #D7E2EA;
+      font-weight: 500;
+      line-height: 1.6;
+      max-width: 560px;
+      font-size: clamp(1rem, 2vw, 1.35rem);
+      z-index: 1;
+      margin-bottom: 2rem;
+    }
+
+    .about .contact-btn {
+      z-index: 1;
+    }
+
+    /* ========== SERVICES ========== */
+    .services {
+      background: #FFFFFF;
+      border-radius: 40px 40px 0 0;
+      padding: 5rem 1.5rem;
+    }
+
+    @media (min-width: 640px) {
+      .services {
+        border-radius: 50px 50px 0 0;
+        padding: 6rem 2rem;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .services {
+        border-radius: 60px 60px 0 0;
+        padding: 8rem 2.5rem;
+      }
+    }
+
+    .services h2 {
+      color: #0C0C0C;
+      font-weight: 900;
+      text-transform: uppercase;
+      text-align: center;
+      font-size: clamp(3rem, 12vw, 160px);
+      margin-bottom: 4rem;
+      letter-spacing: -0.02em;
+    }
+
+    .service-list {
+      max-width: 64rem;
+      margin: 0 auto;
+    }
+
+    .service-item {
+      display: flex;
+      gap: 1.5rem;
+      padding: 2rem 0;
+      border-bottom: 1px solid rgba(12,12,12,0.15);
+      align-items: flex-start;
+    }
+
+    .service-item:last-child {
+      border-bottom: none;
+    }
+
+    .service-number {
+      font-weight: 900;
+      color: #0C0C0C;
+      font-size: clamp(3rem, 10vw, 140px);
+      line-height: 0.8;
+    }
+
+    .service-info h3 {
+      font-weight: 500;
+      text-transform: uppercase;
+      color: #0C0C0C;
+      font-size: clamp(1rem, 2.2vw, 2.1rem);
+      margin-bottom: 0.5rem;
+    }
+
+    .service-info p {
+      font-weight: 300;
+      color: #0C0C0C;
+      opacity: 0.6;
+      line-height: 1.6;
+      max-width: 42rem;
+      font-size: clamp(0.85rem, 1.6vw, 1.25rem);
+    }
+
+    /* ========== PROJECTS ========== */
+    .projects {
+      background: #0C0C0C;
+      border-radius: 40px 40px 0 0;
+      margin-top: -2.5rem;
+      padding: 3rem 1.5rem 5rem;
+      position: relative;
+      z-index: 10;
+    }
+
+    @media (min-width: 640px) {
+      .projects {
+        border-radius: 50px 50px 0 0;
+        margin-top: -3rem;
+        padding: 4rem 2rem 6rem;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .projects {
+        border-radius: 60px 60px 0 0;
+        margin-top: -3.5rem;
+        padding: 4rem 2.5rem 8rem;
+      }
+    }
+
+    .projects h2 {
+      font-weight: 900;
+      text-transform: uppercase;
+      text-align: center;
+      letter-spacing: -0.02em;
+      font-size: clamp(3rem, 12vw, 160px);
+      margin-bottom: 3rem;
+    }
+
+    .project-card {
+      background: #0C0C0C;
+      border: 2px solid #D7E2EA;
+      border-radius: 40px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    @media (min-width: 640px) {
+      .project-card {
+        border-radius: 50px;
+        padding: 2rem;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .project-card {
+        border-radius: 60px;
+        padding: 2.5rem;
+      }
+    }
+
+    .project-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .project-id {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .project-number {
+      font-weight: 900;
+      color: #D7E2EA;
+      font-size: clamp(3rem, 10vw, 140px);
+      line-height: 0.8;
+    }
+
+    .project-category {
+      color: #D7E2EA;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 300;
+      font-size: 0.9rem;
+      opacity: 0.7;
+    }
+
+    .project-name {
+      color: #D7E2EA;
+      font-weight: 500;
+      text-transform: uppercase;
+      font-size: clamp(1rem, 2.2vw, 2.1rem);
+    }
+
+    .live-btn {
+      display: inline-block;
+      border: 2px solid #D7E2EA;
+      border-radius: 999px;
+      color: #D7E2EA;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 0.75rem 2rem;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .live-btn:hover {
+      background: rgba(215,226,234,0.1);
+    }
+
+    .project-images {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .project-col1 {
+      width: 40%;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .project-col2 {
+      width: 60%;
+    }
+
+    .project-col1 img {
+      width: 100%;
+      border-radius: 40px;
+      object-fit: cover;
+    }
+
+    .project-col2 img {
+      width: 100%;
+      height: 100%;
+      border-radius: 40px;
+      object-fit: cover;
+    }
+
+    .img-1 { height: clamp(130px, 16vw, 230px); }
+    .img-2 { height: clamp(160px, 22vw, 340px); }
+
+    @media (max-width: 480px) {
+      .project-images {
+        flex-direction: column;
+      }
+      .project-col1, .project-col2 {
+        width: 100%;
+      }
+      .project-col2 img {
+        height: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HERO SECTION -->
+  <section class="hero">
+    <nav class="navbar fade-in">
+      <a href="#about">About</a>
+      <a href="#services">Price</a>
+      <a href="#projects">Projects</a>
+      <a href="#contact">Contact</a>
+    </nav>
+
+    <div class="hero-heading-wrapper">
+      <h1 class="hero-heading fade-in" style="margin-top: 0;">Hi, i'm jack</h1>
+    </div>
+
+    <div class="hero-bottom">
+      <p class="fade-in">a 3d creator driven by crafting striking and unforgettable projects</p>
+      <a href="#contact" class="contact-btn fade-in">Contact Me</a>
+    </div>
+
+    <div class="hero-portrait fade-in">
+      <img src="https://shrug-person-78902957.figma.site/_components/v2/d24c01ad3a56fc65e942a1f501eb73db42d7cf9a/Rectangle_40443.81459862.png" alt="Jack Portrait" />
+    </div>
+  </section>
+
+  <!-- MARQUEE SECTION -->
+  <section class="marquee-section">
+    <div class="marquee-row">
+      <img src="https://motionsites.ai/assets/hero-space-voyage-preview-eECLH3Yc.gif" alt="" />
+      <img src="https://motionsites.ai/assets/hero-codenest-preview-Cgppc2qV.gif" alt="" />
+      <img src="https://motionsites.ai/assets/hero-vex-ventures-preview-BczMFIiw.gif" alt="" />
+      <img src="https://motionsites.ai/assets/hero-stellar-ai-v2-preview-DjvxjG3C.gif" alt="" />
+      <img src="https://motionsites.ai/assets/hero-asme-preview-B_nGDnTP.gif" alt="" />
+      <img src="https://motionsites.ai/assets/hero-transform-data-preview-Cx5OU29N.gif" alt="" />
+      <img src="https://motionsites.ai/assets/hero-vitara-preview-Cjz2QYyU.gif" alt="" />
+      <img src="https://motionsites.ai/assets/hero-terra-preview-BFjrCr7T.gif" alt="" />
+      <img src="https://motionsites.ai/assets/hero-skyelite-preview-DHaZIgUv.gif" alt="" />
+      <img src="https://motionsites.ai/assets/hero-aethera-preview-DknSlcTa.gif" alt="" />
+      <img src="https://motionsites.ai/assets/hero-designpro-preview-D8c5_een.gif" alt="" />
+      <!-- duplicate for seamless loop -->
+      <img src="https://motionsites.ai/assets/hero-space-voyage-preview-eECLH3Yc.gif" alt="" />
+      <img src="https://motionsites.ai/assets/hero-codenest-preview-Cgppc2qV.gif" alt="" />
+      <img src="https://motionsites.ai/assets/hero-vex-ventures-preview-BczMFIiw.gif" alt="" />
+      <img src="https://motionsites.ai/assets/hero-stellar-ai-v2-preview-DjvxjG3C.gif" alt="" />
+      <img src="https://motionsites.ai/assets/hero-asme-preview-B_nGDnTP.gif" alt="" />
+      <img src="https://motionsites.ai/assets/hero-transform-data-preview-Cx5OU29N.gif" alt="" />
+      <img src="https://motionsites.ai/assets/hero-vitara-preview-Cjz2QYyU.gif" alt="" />
+      <img src="https://motionsites.ai/assets/hero-terra-preview-BFjrCr7T.gif" alt="" />
+      <img src="https://motionsites.ai/assets/hero-skyelite-preview-DHaZIgUv.gif" alt="" />
+      <img src="https://motionsites.ai/assets/hero-aethera-preview-DknSlcTa.gif" alt="" />
+      <img src="https://motionsites.ai/assets/hero-designpro-preview-D8c5_een.gif" alt="" />
+    </div>
+
+    <div class="marquee-row reverse">
+      <img src="https://motionsites.ai/assets/hero-stellar-ai-preview-D3HL6bw1.gif" alt="" />
+      <img src="https://motionsites.ai/assets/hero-xportfolio-preview-D4A8maiC.gif" alt="" />
+      <img src="https://motionsites.ai/assets/hero-orbit-web3-preview-BXt4OttD.gif" alt="" />
+      <img src="https://motionsites.ai/assets/hero-nexora-preview-cx5HmUgo.gif" alt="" />
+      <img src="https://motionsites.ai/assets/hero-evr-ventures-preview-DZxeVFEX.gif" alt="" />
+      <img src="https://motionsites.ai/assets/hero-planet-orbit-preview-DWAP8Z1P.gif" alt="" />
+      <img src="https://motionsites.ai/assets/hero-new-era-preview-CocuDUm9.gif" alt="" />
+      <img src="https://motionsites.ai/assets/hero-wealth-preview-B70idl_u.gif" alt="" />
+      <img src="https://motionsites.ai/assets/hero-luminex-preview-CxOP7ce6.gif" alt="" />
+      <img src="https://motionsites.ai/assets/hero-celestia-preview-0yO3jXO8.gif" alt="" />
+      <!-- duplicate for seamless loop -->
+      <img src="https://motionsites.ai/assets/hero-stellar-ai-preview-D3HL6bw1.gif" alt="" />
+      <img src="https://motionsites.ai/assets/hero-xportfolio-preview-D4A8maiC.gif" alt="" />
+      <img src="https://motionsites.ai/assets/hero-orbit-web3-preview-BXt4OttD.gif" alt="" />
+      <img src="https://motionsites.ai/assets/hero-nexora-preview-cx5HmUgo.gif" alt="" />
+      <img src="https://motionsites.ai/assets/hero-evr-ventures-preview-DZxeVFEX.gif" alt="" />
+      <img src="https://motionsites.ai/assets/hero-planet-orbit-preview-DWAP8Z1P.gif" alt="" />
+      <img src="https://motionsites.ai/assets/hero-new-era-preview-CocuDUm9.gif" alt="" />
+      <img src="https://motionsites.ai/assets/hero-wealth-preview-B70idl_u.gif" alt="" />
+      <img src="https://motionsites.ai/assets/hero-luminex-preview-CxOP7ce6.gif" alt="" />
+      <img src="https://motionsites.ai/assets/hero-celestia-preview-0yO3jXO8.gif" alt="" />
+    </div>
+  </section>
+
+  <!-- ABOUT SECTION -->
+  <section class="about" id="about">
+    <div class="about-decor about-decor-1 fade-in">
+      <img src="https://shrug-person-78902957.figma.site/_components/v2/ebb2b8f25d8e24d5f0a5ca8af4c950de81aa2fd7/moon_icon.11395d36.png" alt="Moon" />
+    </div>
+    <div class="about-decor about-decor-2 fade-in">
+      <img src="https://shrug-person-78902957.figma.site/_components/v2/ebb2b8f25d8e24d5f0a5ca8af4c950de81aa2fd7/p59_1.4659672e.png" alt="3D Object" />
+    </div>
+    <div class="about-decor about-decor-3 fade-in">
+      <img src="https://shrug-person-78902957.figma.site/_components/v2/ebb2b8f25d8e24d5f0a5ca8af4c950de81aa2fd7/lego_icon-1.703bb594.png" alt="Lego Icon" />
+    </div>
+    <div class="about-decor about-decor-4 fade-in">
+      <img src="https://shrug-person-78902957.figma.site/_components/v2/ebb2b8f25d8e24d5f0a5ca8af4c950de81aa2fd7/Group_134-1.2e04f3ce.png" alt="3D Group" />
+    </div>
+
+    <h2 class="hero-heading fade-in">About me</h2>
+    <p class="fade-in">With more than five years of experience in design, i focus on branding, web design, and user experience, i truly enjoy working with businesses that aim to stand out and present their best image. Let's build something incredible together!</p>
+    <a href="#contact" class="contact-btn fade-in">Contact Me</a>
+  </section>
+
+  <!-- SERVICES SECTION -->
+  <section class="services" id="services">
+    <h2>Services</h2>
+    <div class="service-list">
+      <div class="service-item fade-in">
+        <span class="service-number">01</span>
+        <div class="service-info">
+          <h3>3D Modeling</h3>
+          <p>Creation of detailed objects, characters, or environments tailored to specific client needs, ideal for games, products, and visualizations.</p>
+        </div>
+      </div>
+      <div class="service-item fade-in">
+        <span class="service-number">02</span>
+        <div class="service-info">
+          <h3>Rendering</h3>
+          <p>High-quality, photorealistic renders that showcase designs with custom lighting, textures, and materials to bring concepts to life.</p>
+        </div>
+      </div>
+      <div class="service-item fade-in">
+        <span class="service-number">03</span>
+        <div class="service-info">
+          <h3>Motion Design</h3>
+          <p>Dynamic animations and motion graphics that add energy and storytelling to brands, products, and digital experiences.</p>
+        </div>
+      </div>
+      <div class="service-item fade-in">
+        <span class="service-number">04</span>
+        <div class="service-info">
+          <h3>Branding</h3>
+          <p>Crafting cohesive visual identities — from logos to full brand systems — that communicate a clear and memorable presence.</p>
+        </div>
+      </div>
+      <div class="service-item fade-in">
+        <span class="service-number">05</span>
+        <div class="service-info">
+          <h3>Web Design</h3>
+          <p>Designing clean, modern, and conversion-focused websites with attention to layout, typography, and user experience.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS SECTION -->
+  <section class="projects" id="projects">
+    <h2 class="hero-heading">Project</h2>
+
+    <!-- Project 1 -->
+    <div class="project-card fade-in">
+      <div class="project-top">
+        <div class="project-id">
+          <span class="project-number">01</span>
+          <div>
+            <p class="project-category">Client</p>
+            <h3 class="project-name">Nextlevel Studio</h3>
+          </div>
+        </div>
+        <a href="#" class="live-btn">Live Project</a>
+      </div>
+      <div class="project-images">
+        <div class="project-col1">
+          <img class="img-1" src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055344_5eff02e0-87a5-41ce-b64f-eb08da8f33db.png&w=1280&q=85" alt="" />
+          <img class="img-2" src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055431_11d841fd-8b41-46a5-82e4-b04f2407a7d8.png&w=1280&q=85" alt="" />
+        </div>
+        <div class="project-col2">
+          <img src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055451_e317bf2d-28d4-48cc-86b0-6f72f25b6327.png&w=1280&q=85" alt="" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Project 2 -->
+    <div class="project-card fade-in">
+      <div class="project-top">
+        <div class="project-id">
+          <span class="project-number">02</span>
+          <div>
+            <p class="project-category">Personal</p>
+            <h3 class="project-name">Aura Brand Identity</h3>
+          </div>
+        </div>
+        <a href="#" class="live-btn">Live Project</a>
+      </div>
+      <div class="project-images">
+        <div class="project-col1">
+          <img class="img-1" src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055654_911201c5-36d9-4bc6-bac7-331adfce159f.png&w=1280&q=85" alt="" />
+          <img class="img-2" src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055723_5ceda0b8-d9c2-4665-b2e3-83ba19ba76d1.png&w=1280&q=85" alt="" />
+        </div>
+        <div class="project-col2">
+          <img src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055753_adc5dcbd-a8e6-49c0-b43a-9b030d835cea.png&w=1280&q=85" alt="" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Project 3 -->
+    <div class="project-card fade-in">
+      <div class="project-top">
+        <div class="project-id">
+          <span class="project-number">03</span>
+          <div>
+            <p class="project-category">Client</p>
+            <h3 class="project-name">Solaris Digital</h3>
+          </div>
+        </div>
+        <a href="#" class="live-btn">Live Project</a>
+      </div>
+      <div class="project-images">
+        <div class="project-col1">
+          <img class="img-1" src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055759_963cfb0b-4bd1-4b0f-9d0a-09bd6cf95b2f.png&w=1280&q=85" alt="" />
+          <img class="img-2" src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_060108_438f781a-9846-4dcc-89ab-c4e6cb830f5b.png&w=1280&q=85" alt="" />
+        </div>
+        <div class="project-col2">
+          <img src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055818_9d062121-ad7e-46b9-999a-1a6a692ef1ee.png&w=1280&q=85" alt="" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT ANCHOR -->
+  <div id="contact"></div>
+
+  <script>
+    // Simple fade-in on scroll using Intersection Observer
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
